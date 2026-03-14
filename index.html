@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captn Hack Streams</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Montserrat:wght@400;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hacker-green: #00ff41;
+            --hacker-green-dark: #008f11;
+            --bg-color: #0d0d0d;
+            --nav-bg: rgba(13, 13, 13, 0.95);
+            --font-main: 'Fira Code', monospace;
+            --font-heading: 'Montserrat', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-color); color: #fff; font-family: var(--font-heading); overflow-x: hidden; }
+
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 0.8rem 4%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; background: var(--nav-bg); border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo-area { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .logo-img { height: 35px; border-radius: 50%; border: 1px solid var(--hacker-green); }
+        .text-logo { font-size: 1.5rem; font-weight: 900; color: var(--hacker-green); text-transform: uppercase; }
+        
+        .nav-controls { display: flex; align-items: center; gap: 10px; }
+        .music-ctrl { display: flex; align-items: center; gap: 8px; background: rgba(0,255,65,0.1); padding: 5px 10px; border-radius: 20px; border: 1px solid var(--hacker-green-dark); }
+        .vol-slider { width: 60px; cursor: pointer; accent-color: var(--hacker-green); }
+        .mute-btn { background: none; border: none; color: var(--hacker-green); font-family: var(--font-main); font-size: 0.7rem; cursor: pointer; }
+
+        .custom-select {
+            background: rgba(0,0,0,0.8); color: var(--hacker-green); border: 1px solid var(--hacker-green-dark);
+            padding: 6px 10px; font-family: var(--font-main); border-radius: 4px; font-size: 0.75rem; outline: none;
+            cursor: pointer;
+        }
+
+        .hero {
+            position: relative; height: 50vh; 
+            background: url('https://www.dropbox.com/scl/fi/ybd8f2l7zrrx8y5ocyl4f/19110.png?rlkey=0g20iygxerqcqihvmme49mrxm&st=qft18744&raw=1') no-repeat center bottom;
+            background-size: contain; display: flex; align-items: flex-end; justify-content: center;
+            padding: 0 4% 20px 4%; margin-top: 60px;
+        }
+        .hero::after {
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(to top, var(--bg-color) 10%, transparent 60%);
+            z-index: 1;
+        }
+        .hero-content { position: relative; z-index: 10; width: 100%; max-width: 800px; }
+        .large-search-input {
+            width: 100%; background: rgba(0,0,0,0.85); border: 2px solid var(--hacker-green);
+            padding: 1rem; font-size: 1.2rem; color: #fff; font-family: var(--font-main); margin-bottom: 10px;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+        }
+
+        .content-section { padding: 0 4%; margin-top: 1rem; position: relative; z-index: 10; }
+        .row { margin-bottom: 3rem; }
+        .row-title { font-size: 1.1rem; margin-bottom: 20px; border-left: 4px solid var(--hacker-green); padding-left: 10px; text-transform: uppercase; color: var(--hacker-green); }
+        
+        .row-posters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+        .poster-card {
+            width: 100%; aspect-ratio: 2/3; cursor: pointer;
+            position: relative; border-radius: 4px; overflow: hidden; background: #111; transition: 0.3s;
+        }
+        .poster-card:hover { transform: scale(1.03); border: 1px solid var(--hacker-green); z-index: 5; }
+        .poster-card img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .badge-container {
+            position: absolute; bottom: 0; background: rgba(0,0,0,0.85); 
+            width: 100%; font-family: var(--font-main);
+            padding: 6px 0; border-top: 1px solid rgba(0, 255, 65, 0.3);
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+        }
+        .type-label { font-size: 0.65rem; color: var(--hacker-green); font-weight: 800; }
+        .genre-label { font-size: 0.55rem; color: #aaa; text-transform: uppercase; }
+        .year-label { font-size: 0.55rem; color: var(--hacker-green-dark); font-weight: bold; }
+
+        .modal { display: none; position: fixed; inset: 0; background: #000; z-index: 1000; flex-direction: column; }
+        .player-header { 
+            background: rgba(17, 17, 17, 0.9); padding: 15px 20px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            border-bottom: 1px solid var(--hacker-green); 
+            position: absolute; top: 0; width: 100%; z-index: 3000;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease-in-out;
+        }
+        .player-header.visible { opacity: 1; pointer-events: auto; }
+
+        .header-actions { display: flex; align-items: center; gap: 10px; }
+        .header-logo-img { height: 35px; border-radius: 50%; border: 1px solid var(--hacker-green); }
+
+        .tv-controls { display: flex; align-items: center; gap: 8px; }
+        .tv-input { background: #222; border: 1px solid var(--hacker-green-dark); color: var(--hacker-green); padding: 4px; width: 50px; text-align: center; font-family: var(--font-main); font-size: 0.8rem; }
+        
+        .video-container { flex-grow: 1; position: relative; overflow: hidden; background: #000; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        .btn { padding: 8px 15px; font-weight: 900; border-radius: 4px; cursor: pointer; font-family: var(--font-main); text-transform: uppercase; border: none; font-size: 0.75rem; }
+        .btn-walk { background: #ff4141; color: #fff; }
+        .btn-bury { background: var(--hacker-green); color: #000; }
+        #bg-music-player { display: none; }
+    </style>
+</head>
+<body onclick="startAmbientMusic()">
+
+    <audio id="bg-music-player" loop preload="auto">
+        <source src="https://www.dropbox.com/scl/fi/60nnnyttp4dhhkmohv8ay/mu.m4a?rlkey=19o1rjqx2p672okkfqovaoccd&st=e4n58pnp&raw=1" type="audio/mp4">
+    </audio>
+
+    <nav id="main-nav">
+        <div class="logo-area" onclick="location.reload()">
+            <img src="https://www.dropbox.com/scl/fi/ybd8f2l7zrrx8y5ocyl4f/19110.png?rlkey=0g20iygxerqcqihvmme49mrxm&st=qft18744&raw=1" class="logo-img">
+            <div class="text-logo">Captn Hack</div>
+        </div>
+        <div class="nav-controls">
+            <div class="music-ctrl">
+                <button class="mute-btn" id="musicToggle" onclick="toggleMute()">🔊</button>
+                <input type="range" class="vol-slider" min="0" max="1" step="0.1" value="0.5" oninput="changeVolume(this.value)">
+            </div>
+            <select id="serviceMenu" class="custom-select" onchange="filterByService(this.value, this.options[this.selectedIndex].text)">
+                <option value="">📺 ALL SERVICES</option>
+                <option value="8">NETFLIX</option>
+                <option value="337">DISNEY+</option>
+                <option value="9">AMAZON PRIME</option>
+                <option value="15">HULU</option>
+                <option value="1899">MAX (HBO)</option>
+                <option value="350">APPLE TV+</option>
+                <option value="531">PARAMOUNT+</option>
+                <option value="386">PEACOCK</option>
+                <option value="37">SHUDDER</option>
+                <option value="283">CRUNCHYROLL</option>
+            </select>
+            <select id="genreMenu" class="custom-select" onchange="filterByGenre(this.value, this.options[this.selectedIndex].text)">
+                <option value="">📂 GENRES</option>
+            </select>
+        </div>
+    </nav>
+
+    <div id="dashboard-view">
+        <header class="hero" id="heroBanner">
+            <div class="hero-content">
+                <input type="text" id="heroSearchInput" class="large-search-input" placeholder="Search Title or IMDb Link...">
+                <button class="btn btn-bury" style="width:100%" onclick="handleHeroSearch()">🔍 Plunder the Depths</button>
+            </div>
+        </header>
+
+        <main class="content-section">
+            <div class="row" id="row-favorites-container" style="display:none;">
+                <h2 class="row-title">💎 Buried Treasure (Favorites)</h2>
+                <div class="row-posters" id="row-favorites"></div>
+            </div>
+
+            <div class="row" id="movie-section">
+                <h2 class="row-title" id="movie-row-title">🎬 Movies</h2>
+                <div class="row-posters" id="row-movies"></div>
+                <div class="load-more-container"><button class="btn btn-load" onclick="loadMore('movie')">More Movies</button></div>
+            </div>
+
+            <div class="row" id="tv-section">
+                <h2 class="row-title" id="tv-row-title">📺 TV Shows</h2>
+                <div class="row-posters" id="row-tv"></div>
+                <div class="load-more-container"><button class="btn btn-load" onclick="loadMore('tv')">More TV Shows</button></div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal" id="videoModal" onmousemove="showHeaderTemporarily()">
+        <div class="player-header" id="player-head">
+            <div style="display:flex; flex-direction:column;">
+                <span id="playing-title" style="color:var(--hacker-green); font-family:var(--font-main); font-size:0.8rem;">[DECRYPTING...]</span>
+                <div id="tv-controls-ui" class="tv-controls" style="display:none; margin-top:5px;">
+                    <label style="font-size:0.6rem;">S:</label><input type="number" id="season-input" class="tv-input" value="1" min="1">
+                    <label style="font-size:0.6rem;">E:</label><input type="number" id="episode-input" class="tv-input" value="1" min="1">
+                    <button class="btn btn-bury" style="padding:2px 8px; font-size:0.6rem;" onclick="updateTVSource()">Update</button>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-bury" id="modal-bury-btn">Bury Treasure</button>
+                <img src="https://www.dropbox.com/scl/fi/ybd8f2l7zrrx8y5ocyl4f/19110.png?rlkey=0g20iygxerqcqihvmme49mrxm&st=qft18744&raw=1" class="header-logo-img">
+                <button class="btn btn-walk" onclick="closeModal()">Walk the Plank</button>
+            </div>
+        </div>
+        <div class="video-container" id="vid-cont">
+            <iframe id="iframe-player" allowfullscreen="true" allow="autoplay; fullscreen"></iframe>
+        </div>
+    </div>
+
+    <script>
+        const TMDB_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJkZWYyMmNmOTgzMmMwMDAwYzJkM2NlYWZmNmUyOGM3OCIsIm5iZiI6MTc3MzAxMjc3OC43NTgwMDAxLCJzdWIiOiI2OWFlMDcyYWFmYmI5Mzk4MDNjMWUyZGQiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.J8gJlrcoiKyR0fJTHlvPw-t1hDlnED5AdVHSEMVHClg";
+        const IMG_URL = "https://image.tmdb.org/t/p/w500";
+        const fetchOptions = { headers: { Authorization: `Bearer ${TMDB_TOKEN}` } };
+        
+        let favorites = JSON.parse(localStorage.getItem('hack_favs')) || [];
+        let moviePage = 1, tvPage = 1, uiTimeout;
+        let currentFilter = { type: 'trending', id: null };
+        let currentActiveItem = { id: null, type: null };
+        let genreList = {};
+        const ambientMusic = document.getElementById('bg-music-player');
+
+        async function initApp() {
+            ambientMusic.volume = 0.5;
+            await loadGenres();
+            fetchInitialContent();
+            refreshSavedRows();
+        }
+
+        function startAmbientMusic() {
+            if (ambientMusic.paused && document.getElementById('videoModal').style.display !== 'flex') {
+                ambientMusic.play().catch(e => {});
+            }
+        }
+
+        function changeVolume(val) { ambientMusic.volume = val; }
+        function toggleMute() {
+            ambientMusic.muted = !ambientMusic.muted;
+            document.getElementById('musicToggle').innerText = ambientMusic.muted ? "🔇" : "🔊";
+        }
+
+        function showHeaderTemporarily() {
+            const head = document.getElementById('player-head');
+            head.classList.add('visible');
+            clearTimeout(uiTimeout);
+            uiTimeout = setTimeout(() => {
+                if(document.getElementById('videoModal').style.display === 'flex') {
+                    head.classList.remove('visible');
+                }
+            }, 3000);
+        }
+
+        async function loadGenres() {
+            const [mRes, tRes] = await Promise.all([
+                fetch(`https://api.themoviedb.org/3/genre/movie/list`, fetchOptions),
+                fetch(`https://api.themoviedb.org/3/genre/tv/list`, fetchOptions)
+            ]);
+            const mData = await mRes.json();
+            const tData = await tRes.json();
+            [...mData.genres, ...tData.genres].forEach(g => genreList[g.id] = g.name);
+            const menu = document.getElementById('genreMenu');
+            Object.entries(genreList).sort((a,b) => a[1].localeCompare(b[1])).forEach(([id, name]) => {
+                const opt = document.createElement('option');
+                opt.value = id; opt.textContent = name.toUpperCase();
+                menu.appendChild(opt);
+            });
+        }
+
+        async function fetchInitialContent() {
+            moviePage = 1; tvPage = 1;
+            const [mRes, tRes] = await Promise.all([
+                fetch(`https://api.themoviedb.org/3/trending/movie/day?page=1`, fetchOptions),
+                fetch(`https://api.themoviedb.org/3/trending/tv/day?page=1`, fetchOptions)
+            ]);
+            renderRow('movie', (await mRes.json()).results, false);
+            renderRow('tv', (await tRes.json()).results, false);
+        }
+
+        function createCard(item) {
+            if(!item.poster_path) return "";
+            const title = (item.title || item.name || "Unknown").replace(/'/g, "");
+            const type = item.media_type || (item.name ? 'tv' : 'movie');
+            const genre = (item.genre_ids && item.genre_ids.length > 0) ? genreList[item.genre_ids[0]] || "" : "";
+            const year = (item.release_date || item.first_air_date || "N/A").split('-')[0];
+            return `<div class="poster-card" onclick="openModalById(${item.id}, '${type}', '${title}', '${item.poster_path}')">
+                    <img src="${IMG_URL + item.poster_path}">
+                    <div class="badge-container">
+                        <span class="type-label">${type.toUpperCase()} <span class="year-label">(${year})</span></span>
+                        ${genre ? `<span class="genre-label">${genre}</span>` : ''}
+                    </div>
+                </div>`;
+        }
+
+        function renderRow(type, items, append) {
+            const container = document.getElementById(`row-${type === 'movie' ? 'movies' : 'tv'}`);
+            const html = items.map(i => createCard({...i, media_type: type})).join('');
+            if (append) container.innerHTML += html; else container.innerHTML = html;
+        }
+
+        async function loadMore(type) {
+            if (type === 'movie') moviePage++; else tvPage++;
+            const page = type === 'movie' ? moviePage : tvPage;
+            let url = (currentFilter.type === 'trending') ? `https://api.themoviedb.org/3/trending/${type}/day?page=${page}` :
+                      (currentFilter.type === 'service') ? `https://api.themoviedb.org/3/discover/${type}?with_watch_providers=${currentFilter.id}&watch_region=US&page=${page}` :
+                      `https://api.themoviedb.org/3/discover/${type}?with_genres=${currentFilter.id}&page=${page}`;
+            const res = await fetch(url, fetchOptions);
+            const data = await res.json();
+            renderRow(type, data.results, true);
+        }
+
+        function openModalById(id, type, title, path) {
+            currentActiveItem = { id, type };
+            ambientMusic.pause();
+            document.getElementById('playing-title').innerText = title;
+            const ui = document.getElementById('tv-controls-ui');
+            if (type === 'tv') { ui.style.display = 'flex'; updateTVSource(); }
+            else { ui.style.display = 'none'; document.getElementById('iframe-player').src = `https://vidsrc.net/embed/movie?tmdb=${id}`; }
+            const modal = document.getElementById('videoModal');
+            modal.style.display = 'flex';
+            showHeaderTemporarily();
+            if (modal.requestFullscreen) modal.requestFullscreen();
+            else if (modal.webkitRequestFullscreen) modal.webkitRequestFullscreen();
+            document.getElementById('modal-bury-btn').onclick = () => {
+                if(!favorites.some(f => f.id === id)) {
+                    favorites.push({id, title, poster_path: path, media_type: type});
+                    localStorage.setItem('hack_favs', JSON.stringify(favorites));
+                    refreshSavedRows();
+                }
+            };
+        }
+
+        function updateTVSource() {
+            const s = document.getElementById('season-input').value || 1;
+            const e = document.getElementById('episode-input').value || 1;
+            document.getElementById('iframe-player').src = `https://vidsrc.net/embed/tv?tmdb=${currentActiveItem.id}&season=${s}&episode=${e}`;
+        }
+
+        function refreshSavedRows() {
+            const favCont = document.getElementById('row-favorites-container');
+            if(favorites.length > 0) {
+                favCont.style.display = 'block';
+                document.getElementById('row-favorites').innerHTML = favorites.map(i => createCard(i)).join('');
+            } else { favCont.style.display = 'none'; }
+        }
+
+        function closeModal() {
+            document.getElementById('videoModal').style.display = 'none';
+            document.getElementById('iframe-player').src = "";
+            if (document.fullscreenElement) document.exitFullscreen();
+            startAmbientMusic();
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
